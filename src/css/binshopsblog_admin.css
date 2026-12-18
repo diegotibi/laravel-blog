@@ -22,11 +22,13 @@ From laravel 5.6
     background-color: #212529 !important;
 }
 
-.nav-bar-full .list-group-color a,
-.nav-bar-full .list-group-color h6,
-.nav-bar-full .list-group-color small,
-.nav-bar-full .list-group-color .text-muted {
+#app .nav-bar-full .list-group-color,
+#app .nav-bar-full .list-group-color a:not(.btn),
+#app .nav-bar-full .list-group-color h6,
+#app .nav-bar-full .list-group-color small,
+#app .nav-bar-full .list-group-color .text-muted {
     color: #f8f9fa !important;
+    -webkit-text-fill-color: #f8f9fa !important;
 }
 
 .binshops-version{
