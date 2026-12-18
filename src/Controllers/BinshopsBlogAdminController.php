@@ -4,6 +4,7 @@ namespace BinshopsBlog\Controllers;
 
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use BinshopsBlog\Interfaces\BaseRequestInterface;
 use BinshopsBlog\Events\BlogPostAdded;
@@ -255,19 +256,28 @@ class BinshopsBlogAdminController extends Controller
     private function runSearch(?string $query)
     {
         if (blank($query)) {
-            return collect();
-        }
-
-        if (\DB::connection()->getDriverName() === 'sqlite') {
-            return BinshopsBlogPost::withoutGlobalScopes()
+            $results = collect();
+        } elseif (\DB::connection()->getDriverName() === 'sqlite') {
+            $results = BinshopsBlogPost::withoutGlobalScopes()
                 ->where(function ($posts) use ($query) {
                     foreach (['title', 'subtitle', 'post_body', 'short_description', 'meta_desc'] as $column) {
                         $posts->orWhere($column, 'like', '%' . $query . '%');
                     }
                 })
                 ->get();
+        } else {
+            $results = (new Search())->run($query);
         }
 
-        return (new Search())->run($query);
+        $perPage = 10;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        return new LengthAwarePaginator(
+            $results->forPage($currentPage, $perPage)->values(),
+            $results->count(),
+            $perPage,
+            $currentPage,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()]
+        );
     }
 }
