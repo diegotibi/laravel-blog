@@ -242,8 +242,7 @@ class BinshopsBlogAdminController extends Controller
             throw new \Exception("Search is disabled");
         }
         $query = $request->get("s");
-        $search = new Search();
-        $search_results = $search->run($query);
+        $search_results = $this->runSearch($query);
 
         \View::share("title", "Search results for " . e($query));
 
@@ -251,5 +250,24 @@ class BinshopsBlogAdminController extends Controller
             'search' => true,
             'posts'=>$search_results
         ]);
+    }
+
+    private function runSearch(?string $query)
+    {
+        if (blank($query)) {
+            return collect();
+        }
+
+        if (\DB::connection()->getDriverName() === 'sqlite') {
+            return BinshopsBlogPost::withoutGlobalScopes()
+                ->where(function ($posts) use ($query) {
+                    foreach (['title', 'subtitle', 'post_body', 'short_description', 'meta_desc'] as $column) {
+                        $posts->orWhere($column, 'like', '%' . $query . '%');
+                    }
+                })
+                ->get();
+        }
+
+        return (new Search())->run($query);
     }
 }

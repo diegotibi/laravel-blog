@@ -9,16 +9,11 @@
 
                     @php $search_count = 0;@endphp
                     @forelse($search_results as $result)
-                        @if(isset($result->indexable))
+                        @php $post = $result->indexable ?? $result; @endphp
+                        @if($post instanceof \BinshopsBlog\Models\BinshopsBlogPost)
                             @php $search_count += $search_count + 1; @endphp
-                            <?php $post = $result->indexable; ?>
-                            @if($post && is_a($post,\BinshopsBlog\Models\BinshopsBlogPost::class))
-                                <h2>Search result #{{$search_count}}</h2>
-                                @include("binshopsblog::partials.index_loop")
-                            @else
-
-                                <div class='alert alert-danger'>Unable to show this search result - unknown type</div>
-                            @endif
+                            <h2>Search result #{{$search_count}}</h2>
+                            @include("binshopsblog::partials.index_loop")
                         @endif
                     @empty
                         <div class='alert alert-danger'>Sorry, but there were no results!</div>
