@@ -94,6 +94,8 @@ trait UploadFileTrait
      */
     protected function UploadAndResize(BinshopsBlogPost $new_blog_post = null, $suggested_title, $image_size_details, $photo)
     {
+        $suggested_title = $suggested_title ?: pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME);
+
         // get the filename/filepath
         $image_filename = $this->getImageFilename($suggested_title, $image_size_details, $photo);
         $destinationPath = $this->image_destination_path();
