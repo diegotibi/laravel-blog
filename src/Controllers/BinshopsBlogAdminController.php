@@ -266,7 +266,7 @@ class BinshopsBlogAdminController extends Controller
                 })
                 ->get();
         } else {
-            $results = (new Search())->run($query);
+            $results = (new Search())->runForClass($query, BinshopsBlogPost::class);
         }
 
         $perPage = 10;

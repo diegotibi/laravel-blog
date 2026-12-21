@@ -107,7 +107,7 @@ class BinshopsBlogReaderController extends Controller
                 ->get();
         }
 
-        return (new Search())->run($query);
+        return (new Search())->runForClass($query, BinshopsBlogPost::class);
     }
 
     /**
