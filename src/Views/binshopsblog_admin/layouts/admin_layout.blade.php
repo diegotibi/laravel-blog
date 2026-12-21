@@ -129,6 +129,37 @@
             .then(editor => {
                 console.log('Editor initialized', editor);
 
+                const sourceField = document.querySelector('#blog_post_body');
+                const editorElement = editor.ui.view.element;
+                const sourceToggle = document.createElement('button');
+                let isEditingSource = false;
+
+                sourceToggle.type = 'button';
+                sourceToggle.className = 'btn btn-outline-secondary btn-sm mb-2';
+                sourceToggle.textContent = 'Edit HTML source';
+                editorElement.before(sourceToggle);
+                editorElement.after(sourceField);
+                sourceField.style.display = 'none';
+                sourceField.style.minHeight = '500px';
+
+                sourceToggle.addEventListener('click', () => {
+                    isEditingSource = !isEditingSource;
+
+                    if (isEditingSource) {
+                        sourceField.value = editor.getData();
+                        editorElement.style.display = 'none';
+                        sourceField.style.display = 'block';
+                        sourceToggle.textContent = 'Return to visual editor';
+                        sourceField.focus();
+                        return;
+                    }
+
+                    editor.setData(sourceField.value);
+                    sourceField.style.display = 'none';
+                    editorElement.style.display = '';
+                    sourceToggle.textContent = 'Edit HTML source';
+                });
+
                 editor.editing.view.change(writer => {
                     const root = editor.editing.view.document.getRoot();
 
